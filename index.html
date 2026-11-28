@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>仕訳の練習帳</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDMincho:wght@700&display=swap">
+<style>
+:root{
+  --paper:#eef2ee;
+  --sheet:#f8faf7;
+  --ink:#1c2826;
+  --ink-soft:#4c5d59;
+  --rule:#b9cfc4;
+  --rule-strong:#7fa394;
+  --shu:#c2352a;
+  --shu-soft:#f4dcd7;
+  --ok:#2d6a4f;
+  --ok-soft:#dcece3;
+  --chip:#ffffff;
+  --chip-line:#9db6ab;
+  --slot:#ffffff;
+  --slot-active:#fff6d6;
+  --focus:#1f5fbf;
+  --btn:#1c2826;
+  --btn-ink:#f8faf7;
+  --shadow:rgba(28,40,38,.10);
+  --font:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --font-title:"BIZ UDMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111816;
+    --sheet:#18211e;
+    --ink:#e1ebe6;
+    --ink-soft:#9fb3ab;
+    --rule:#2c3f38;
+    --rule-strong:#4c6d60;
+    --shu:#ff7563;
+    --shu-soft:#3b211d;
+    --ok:#7fd1a6;
+    --ok-soft:#1c3328;
+    --chip:#1f2a26;
+    --chip-line:#45625a;
+    --slot:#1f2a26;
+    --slot-active:#3a3420;
+    --focus:#8ab4ff;
+    --btn:#e1ebe6;
+    --btn-ink:#111816;
+    --shadow:rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111816;
+  --sheet:#18211e;
+  --ink:#e1ebe6;
+  --ink-soft:#9fb3ab;
+  --rule:#2c3f38;
+  --rule-strong:#4c6d60;
+  --shu:#ff7563;
+  --shu-soft:#3b211d;
+  --ok:#7fd1a6;
+  --ok-soft:#1c3328;
+  --chip:#1f2a26;
+  --chip-line:#45625a;
+  --slot:#1f2a26;
+  --slot-active:#3a3420;
+  --focus:#8ab4ff;
+  --btn:#e1ebe6;
+  --btn-ink:#111816;
+  --shadow:rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums}
+[hidden]{display:none !important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 40px}
+
+/* 帳簿の見出し */
+.book-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:4px double var(--shu);padding-bottom:6px;margin-bottom:16px}
+.book-h h1{font-family:var(--font-title);font-size:1.45rem;letter-spacing:.08em;margin:0;line-height:1.2}
+.book-h .sub{font-size:.8rem;color:var(--ink-soft);white-space:nowrap}
+.lead{margin:0 0 16px;color:var(--ink-soft);font-size:.92rem}
+
+/* 目次＝帳簿の索引 */
+.index{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--rule-strong)}
+.index li{border-bottom:1px solid var(--rule)}
+.index>li>button{display:grid;grid-template-columns:2.4rem 1fr auto;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 4px;background:none;border:0;text-align:left;cursor:pointer}
+.index>li>button:hover{background:var(--sheet)}
+.index>li>button:disabled{cursor:default;opacity:.55}
+.index .no{font-size:.78rem;color:var(--shu);border:1px solid var(--shu);text-align:center;padding:2px 0;border-radius:2px}
+.index .nm{font-weight:700;display:block}
+.index .ds{display:block;font-size:.82rem;color:var(--ink-soft);line-height:1.4}
+.index .go{font-size:.8rem;color:var(--ink-soft)}
+
+/* 例題 */
+.sample{background:var(--sheet);border:1px solid var(--rule-strong);padding:12px;margin-bottom:12px}
+.sample .cap{font-size:.78rem;color:var(--ink-soft);margin:0 0 4px}
+.sample .txt{margin:0 0 8px;font-size:.95rem}
+.note{font-size:.78rem;color:var(--ink-soft);margin:8px 0 0}
+
+/* 仕訳の欄（借方＝左・貸方＝右） */
+.tform{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule-strong);background:var(--sheet)}
+.tform .side{min-width:0;padding:0 0 6px}
+.tform .dr{border-right:3px double var(--shu)}
+.side-h{font-size:.78rem;font-weight:700;padding:4px 8px;border-bottom:1px solid var(--rule-strong);color:var(--ink-soft);display:flex;justify-content:space-between}
+.side-h span:last-child{font-weight:400}
+.line{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid var(--rule);font-size:.92rem;min-height:36px;align-items:center}
+.line .a{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.line .m{white-space:nowrap}
+
+.q-meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--ink-soft);margin-bottom:6px;gap:8px}
+.q-meta .genre{border-left:3px solid var(--shu);padding-left:6px}
+.combo{font-weight:700;color:var(--ok);display:inline-block}
+.combo.bump{animation:bump .35s ease-out}
+.q-text{font-size:1.05rem;margin:0 0 14px;padding:10px 12px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ink)}
+
+.slot{display:flex;flex-direction:column;align-items:stretch;width:calc(100% - 12px);margin:6px 6px 0;min-height:56px;padding:6px 8px;background:var(--slot);border:1.5px dashed var(--chip-line);border-radius:3px;text-align:left;cursor:pointer}
+.slot .a{font-weight:700;font-size:.98rem;line-height:1.3;overflow-wrap:anywhere}
+.slot .a.empty{font-weight:400;color:var(--ink-soft);font-size:.85rem}
+.slot .m{font-size:.85rem;color:var(--ink-soft);text-align:right}
+.slot.active{border-style:solid;border-color:var(--ink);background:var(--slot-active)}
+.slot.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.slot.ng{border-style:solid;border-color:var(--shu);background:var(--shu-soft)}
+.slot:disabled{cursor:default;color:var(--ink)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{min-height:44px;padding:8px 12px;background:var(--chip);border:1px solid var(--chip-line);border-radius:3px;cursor:pointer;font-size:.95rem;box-shadow:0 1px 0 var(--shadow)}
+.chip:active{transform:translateY(1px)}
+.chip:disabled{opacity:.45;cursor:default}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:48px;padding:10px 18px;border-radius:3px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);font-weight:700;cursor:pointer;flex:1 1 auto}
+.btn.sub{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* 答え合わせ */
+.fb{position:relative;margin-top:14px;padding:12px 12px 12px 14px;border:1px solid var(--rule-strong);background:var(--sheet)}
+.fb .res{font-weight:700;margin:0 0 6px}
+.fb.ok .res{color:var(--ok)}
+.fb.ng .res{color:var(--shu)}
+.fb .ex{margin:8px 0 0;font-size:.92rem}
+.fb .ans-cap{font-size:.78rem;color:var(--ink-soft);margin:0 0 4px}
+.fb .tform{margin-bottom:4px}
+.stamp{position:absolute;top:8px;right:10px;width:52px;height:52px;border:2.5px solid var(--shu);border-radius:50%;color:var(--shu);display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:1.25rem;transform:rotate(-14deg);opacity:.9;animation:stamp .28s ease-out}
+.stamp::after{content:"";position:absolute;inset:3px;border:1px solid var(--shu);border-radius:50%}
+
+/* 科目の仕分け */
+.timer{height:6px;background:var(--rule);margin-bottom:10px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--shu);transform-origin:left;transition:transform .1s linear}
+.k-name{font-size:1.6rem;font-weight:700;text-align:left;padding:14px 12px;margin:0 0 12px;background:var(--sheet);border:1px solid var(--rule-strong);border-left:4px solid var(--ink);min-height:76px;overflow-wrap:anywhere}
+.k-name.flash-ok{border-left-color:var(--ok)}
+.k-name.flash-ng{border-left-color:var(--shu)}
+.stmt{border:1px solid var(--rule-strong);background:var(--sheet);margin-bottom:10px}
+.stmt-h{font-size:.75rem;color:var(--ink-soft);padding:3px 8px;border-bottom:1px solid var(--rule-strong)}
+.stmt-b{display:grid;grid-template-columns:1fr 1fr}
+.stmt-b>div{display:flex;flex-direction:column;gap:6px;padding:6px}
+.stmt-b>div:first-child{border-right:3px double var(--shu)}
+.kbtn{min-height:52px;width:100%;border:1px solid var(--chip-line);background:var(--chip);border-radius:3px;font-weight:700;font-size:1rem;cursor:pointer}
+.kbtn.tall{flex:1;min-height:110px}
+.kbtn:disabled{cursor:default}
+.kbtn.ok{border-color:var(--ok);background:var(--ok-soft)}
+.kbtn.ng{border-color:var(--shu);background:var(--shu-soft)}
+.k-last{min-height:3.2em;font-size:.88rem;color:var(--ink-soft);margin:6px 0 0}
+.k-last b{color:var(--ink)}
+
+.choices{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+.choices .kbtn{text-align:left;padding:10px 14px}
+
+/* 選んだ・答え合わせ後のチップ */
+.chip.on{border-color:var(--ink);background:var(--slot-active);font-weight:700}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.chip.ng{border-color:var(--shu);background:var(--shu-soft);text-decoration:line-through}
+.chip.on:disabled,.chip.ok:disabled,.chip.ng:disabled{opacity:1}
+
+/* やさしい順 */
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 0 12px}
+.levels .kbtn{text-align:left;padding:8px 10px;min-height:60px}
+.levels .kbtn small{display:block;font-weight:400;font-size:.76rem;color:var(--ink-soft);line-height:1.35}
+.levels .kbtn.on{border-color:var(--ink);background:var(--slot-active)}
+
+/* ヒント・早見表 */
+.hintbox{margin-top:12px;padding:10px 12px;background:var(--sheet);border:1px solid var(--rule-strong);border-left:4px solid var(--ok)}
+.hintbox .ans-cap{font-size:.78rem;color:var(--ink-soft);margin:0 0 4px}
+.why{list-style:none;margin:6px 0 0;padding:0}
+.why li{font-size:.9rem;padding:4px 0;border-bottom:1px dashed var(--rule);overflow-wrap:anywhere}
+.why li:last-child{border-bottom:0}
+.rule{border:1px solid var(--rule-strong);background:var(--sheet);margin:0 0 16px}
+.rule summary{min-height:44px;padding:10px 12px;cursor:pointer;font-weight:700;font-size:.9rem;display:flex;align-items:center}
+.rule-b{padding:0 12px 10px;font-size:.88rem}
+.rule table{width:100%;border-collapse:collapse;margin:0 0 8px}
+.rule th,.rule td{border:1px solid var(--rule-strong);padding:5px 6px;text-align:left;font-weight:400}
+.rule thead th{font-size:.78rem;color:var(--ink-soft)}
+.rule tbody th{font-weight:700}
+.rule ul{margin:4px 0 0;padding-left:1.2em}
+.rule p{margin:8px 0 2px;font-weight:700}
+
+/* 転記チャレンジ：T字の口座 */
+.jform-cap{font-size:.8rem;color:var(--ink-soft);margin:0 0 4px}
+.post{border:1px solid var(--rule-strong);background:var(--sheet);margin:14px 0 0;padding:0 0 8px}
+.post.ok{border-color:var(--ok)}
+.post.ng{border-color:var(--shu)}
+.post-no{font-size:.75rem;color:var(--ink-soft);padding:4px 8px 0}
+.tacct{margin:2px 8px 8px}
+.tacct-h{text-align:center;font-weight:700;font-size:1rem;border-bottom:2px solid var(--ink);padding:2px 0}
+.tacct-b{display:grid;grid-template-columns:1fr 1fr;min-height:44px}
+.tacct-b>div{min-width:0;padding:4px 4px 2px}
+.tacct-b>div:first-child{border-right:2px solid var(--ink)}
+.tacct-s{font-size:.7rem;color:var(--ink-soft);display:block}
+.tline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:.88rem;padding:2px 2px;border-radius:2px}
+.tline .td{font-size:.76rem;color:var(--ink-soft)}
+.tline .tm{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.tline .ta{margin-left:auto;white-space:nowrap}
+.tline.now{background:var(--slot-active)}
+.tline.ok{background:var(--ok-soft)}
+.tq{display:grid;grid-template-columns:3.4rem 1fr;gap:6px;align-items:start;padding:6px 8px 0}
+.tq-l{font-size:.8rem;color:var(--ink-soft);padding-top:12px;font-weight:700}
+.tq-o{display:flex;flex-wrap:wrap;gap:6px}
+.tq-o .chip{flex:0 1 auto}
+.tq-fixed{padding-top:10px;font-size:.9rem}
+.post .why{margin:8px 8px 0;padding-top:4px;border-top:1px solid var(--rule)}
+#play-rule .rule{margin:16px 0 0}
+
+/* 結果 */
+.score{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}
+.score b{font-family:var(--font-title);font-size:3rem;color:var(--shu);line-height:1}
+.score span{color:var(--ink-soft)}
+.stats{font-size:.9rem;color:var(--ink-soft);margin:0 0 14px}
+.miss{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--rule-strong)}
+.miss li{padding:8px 2px;border-bottom:1px solid var(--rule);font-size:.88rem}
+.miss .ma{display:block;color:var(--ink-soft)}
+.h2{font-size:.9rem;margin:16px 0 6px;font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:.78rem;color:var(--ink-soft);gap:10px}
+.linkbtn{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:.85rem}
+
+@keyframes stamp{from{transform:rotate(-14deg) scale(1.6);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:.9}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+
+<div class="wrap">
+  <section id="v-home">
+    <header class="book-h">
+      <h1>仕訳の練習帳</h1>
+      <span class="sub">簿記実務検定 3級</span>
+    </header>
+    <p class="lead">1回3分くらい。好きなところから。</p>
+    <ul class="index">
+      <li><button id="go-journal" type="button" aria-expanded="false" aria-controls="levels"><span class="no">一</span><span><span class="nm">仕訳バトル</span><span class="ds">取引を読んで、借方と貸方の科目を置く。10問。むずかしさを選べます。</span></span><span class="go" id="journal-go">選ぶ</span></button>
+        <div class="levels" id="levels" role="group" aria-label="むずかしさ" hidden></div></li>
+      <li><button id="go-tenki" type="button"><span class="no">二</span><span><span class="nm">転記チャレンジ</span><span class="ds">仕訳を総勘定元帳の口座（T字）に書き写す。左右・相手科目・諸口。10問。</span></span><span class="go">始める</span></button></li>
+      <li><button id="go-kamoku" type="button"><span class="no">三</span><span><span class="nm">科目の仕分け</span><span class="ds">科目が資産・負債・純資産・収益・費用のどれか。30秒。</span></span><span class="go">始める</span></button></li>
+      <li><button id="go-english" type="button"><span class="no">四</span><span><span class="nm">英語の用語</span><span class="ds">assets や balance sheet を日本語に。10問。</span></span><span class="go">始める</span></button></li>
+      <li><button id="go-review" type="button"><span class="no">五</span><span><span class="nm">苦手だけ復習</span><span class="ds" id="review-desc">間違えた問題だけ出ます。</span></span><span class="go" id="review-go">始める</span></button></li>
+    </ul>
+    <div class="rule-slot" id="home-rule"></div>
+    <div class="sample" aria-label="例題">
+      <p class="cap">たとえば、こんな問題</p>
+      <p class="txt">商品¥30,000を仕入れ、代金は現金で支払った。</p>
+      <div class="tform">
+        <div class="side dr"><div class="side-h"><span>借方</span><span>増えた費用</span></div><div class="line"><span class="a">仕入</span><span class="m">30,000</span></div></div>
+        <div class="side cr"><div class="side-h"><span>貸方</span><span>減った資産</span></div><div class="line"><span class="a">現金</span><span class="m">30,000</span></div></div>
+      </div>
+      <p class="note">左が借方、右が貸方。金額は最初から入っているので、科目だけ選びます。</p>
+    </div>
+    <div class="foot">
+      <span id="home-stats"></span>
+      <button class="linkbtn" id="btn-reset" type="button">記録を消す</button>
+    </div>
+    <div id="reset-confirm" class="fb" hidden>
+      <p class="res">苦手リストと記録を消しますか？</p>
+      <div class="actions"><button class="btn" id="btn-reset-yes" type="button">消す</button><button class="btn sub" id="btn-reset-no" type="button">やめる</button></div>
+    </div>
+  </section>
+
+  <section id="v-play" hidden>
+    <header class="book-h">
+      <h1 id="play-title">仕訳バトル</h1>
+      <span class="sub" id="play-count"></span>
+    </header>
+    <div id="stage"></div>
+    <div class="rule-slot" id="play-rule" hidden></div>
+    <div class="foot"><button class="linkbtn" id="btn-quit" type="button">やめて最初の画面へ</button></div>
+  </section>
+
+  <section id="v-result" hidden>
+    <header class="book-h">
+      <h1 id="res-title">結果</h1>
+      <span class="sub" id="res-sub"></span>
+    </header>
+    <div class="score"><b id="res-score">0</b><span id="res-of"></span></div>
+    <p class="stats" id="res-stats"></p>
+    <div id="res-miss-wrap"><p class="h2">見直し</p><ul class="miss" id="res-miss"></ul></div>
+    <div class="actions"><button class="btn" id="btn-again" type="button">もう一回</button><button class="btn sub" id="btn-home" type="button">最初の画面へ</button></div>
+  </section>
+</div>
+
+<script id="boki-data" type="application/json">
+{
+"accounts":[
+{"n":"現金","k":"asset","h":"お札・硬貨に加え、他人が振り出した小切手も現金として扱う。"},
+{"n":"小口現金","k":"asset","h":"小口の支払い用に係に渡しておくお金。"},
+{"n":"当座預金","k":"asset","h":"小切手を振り出して使う預金。"},
+{"n":"普通預金","k":"asset"},
+{"n":"定期預金","k":"asset"},
+{"n":"売掛金","k":"asset","h":"商品を掛けで売って、あとでもらえるお金。"},
+{"n":"貸付金","k":"asset","h":"貸したお金。あとで返してもらえる。"},
+{"n":"前払金","k":"asset","h":"商品の代金の一部を先に払ったもの。あとで商品を受け取れる。"},
+{"n":"仮払金","k":"asset","h":"金額や内容が決まる前に、とりあえず払ったお金。"},
+{"n":"従業員立替金","k":"asset","h":"従業員の分を立て替えたお金。あとで返してもらえる。"},
+{"n":"未収金","k":"asset","h":"商品以外のものを売って、あとでもらえるお金。"},
+{"n":"繰越商品","k":"asset","h":"期末に残っている商品（3分法）。"},
+{"n":"商品","k":"asset","h":"分記法で使う商品の勘定。"},
+{"n":"建物","k":"asset"},
+{"n":"土地","k":"asset"},
+{"n":"備品","k":"asset","h":"机・パソコンなど、長く使う道具。"},
+{"n":"車両運搬具","k":"asset","h":"営業用のトラックや自動車。"},
+{"n":"貸倒引当金","k":"contra","h":"売掛金の回収できない分の見積もり。資産から差し引く形で表すので、この5つには入れていない。","r":{"hint":"貸倒引当金＝売掛金から差し引く科目　設定したら右（貸方）・取り崩したら左（借方）","d":"貸倒引当金（売掛金から差し引く科目）を取り崩した → 左","c":"貸倒引当金（売掛金から差し引く科目）を設定した → 右"}},
+{"n":"買掛金","k":"liab","h":"商品を掛けで買って、あとで払うお金。"},
+{"n":"借入金","k":"liab","h":"借りたお金。あとで返す。"},
+{"n":"前受金","k":"liab","h":"商品の代金の一部を先にもらったもの。あとで商品を渡す義務。"},
+{"n":"仮受金","k":"liab","h":"内容がまだわからない入金。とりあえずの受け入れ。"},
+{"n":"未払金","k":"liab","h":"商品以外のものを買って、あとで払うお金。"},
+{"n":"従業員預り金","k":"liab","h":"従業員から預かったお金。あとで返す。"},
+{"n":"所得税預り金","k":"liab","h":"給料から差し引いて預かった所得税。あとで税務署に納める。"},
+{"n":"資本金","k":"equity","h":"店主が元入れしたお金など。"},
+{"n":"売上","k":"rev","h":"3分法で、商品を売ったときの収益。"},
+{"n":"商品売買益","k":"rev","h":"分記法で、売った商品のもうけ。"},
+{"n":"受取利息","k":"rev"},
+{"n":"受取手数料","k":"rev"},
+{"n":"受取家賃","k":"rev"},
+{"n":"受取地代","k":"rev"},
+{"n":"雑益","k":"rev","h":"金額が小さく、ほかの収益に当てはまらないもの。"},
+{"n":"仕入","k":"exp","h":"3分法で、商品を仕入れたときの費用。"},
+{"n":"商品売買損","k":"exp","h":"分記法で、原価より安く売ったときの損。"},
+{"n":"給料","k":"exp"},
+{"n":"発送費","k":"exp","h":"商品を送るときの運賃で、店が負担するもの。"},
+{"n":"広告料","k":"exp"},
+{"n":"交通費","k":"exp","h":"近くへの移動のバス代・タクシー代など。"},
+{"n":"旅費","k":"exp","h":"出張の電車代・宿泊代など。"},
+{"n":"通信費","k":"exp","h":"電話代・切手・インターネット代など。"},
+{"n":"消耗品費","k":"exp","h":"文房具など、すぐ使い切るもの。"},
+{"n":"水道光熱費","k":"exp"},
+{"n":"支払家賃","k":"exp"},
+{"n":"支払地代","k":"exp"},
+{"n":"支払手数料","k":"exp"},
+{"n":"支払利息","k":"exp"},
+{"n":"保険料","k":"exp"},
+{"n":"雑費","k":"exp","h":"金額が小さく、ほかの費用に当てはまらないもの。"},
+{"n":"減価償却費","k":"exp","h":"建物・備品などの価値が減った分の費用。"},
+{"n":"貸倒損失","k":"exp","h":"売掛金が回収できなくなった損。"},
+{"n":"貸倒引当金繰入","k":"exp","h":"決算で、貸倒れの見積もり額を費用にするもの。"}
+],
+"journal":[
+{"id":"j01","g":"現金・預金","lv":1,"t":"現金¥50,000を当座預金に預け入れた。","d":[["当座預金",50000]],"c":[["現金",50000]],"x":"当座預金（資産）が増えたので借方、現金（資産）が減ったので貸方。"},
+{"id":"j02","g":"現金・預金","lv":1,"t":"普通預金から現金¥30,000を引き出した。","d":[["現金",30000]],"c":[["普通預金",30000]],"x":"手元の現金（資産）が増えて借方、普通預金（資産）が減って貸方。"},
+{"id":"j03","g":"現金・預金","lv":1,"t":"現金¥200,000を1年満期の定期預金に預け入れた。","d":[["定期預金",200000]],"c":[["現金",200000]],"x":"定期預金（資産）の増加は借方、現金（資産）の減少は貸方。"},
+{"id":"j04","g":"現金・預金","lv":2,"t":"小口現金係に、小切手¥20,000を振り出して前渡しした。","d":[["小口現金",20000]],"c":[["当座預金",20000]],"x":"係に渡したお金は小口現金（資産）の増加。小切手を振り出したので当座預金（資産）が減る。"},
+{"id":"j05","g":"現金・預金","lv":3,"t":"定期預金¥300,000が満期になり、利息¥600とともに普通預金に入金された。","d":[["普通預金",300600]],"c":[["定期預金",300000],["受取利息",600]],"x":"普通預金が元金と利息の合計だけ増える。定期預金は減り、利息は受取利息（収益）として貸方。"},
+{"id":"j06","g":"現金・預金","lv":2,"t":"普通預金から当座預金へ¥100,000を移した。","d":[["当座預金",100000]],"c":[["普通預金",100000]],"x":"お金の置き場所が変わっただけ。増えた当座預金が借方、減った普通預金が貸方。"},
+{"id":"j07","g":"現金・預金","lv":1,"t":"現金¥80,000を普通預金に預け入れた。","d":[["普通預金",80000]],"c":[["現金",80000]],"x":"普通預金（資産）が増えて借方、現金（資産）が減って貸方。"},
+
+{"id":"j10","g":"商品売買","lv":2,"t":"北町商店から商品¥80,000を仕入れ、代金は掛けとした。","d":[["仕入",80000]],"c":[["買掛金",80000]],"x":"3分法では仕入れた商品は仕入（費用）で借方。あとで払う義務は買掛金（負債）で貸方。"},
+{"id":"j11","g":"商品売買","lv":2,"t":"南町商店に商品¥120,000を売り渡し、代金は掛けとした。","d":[["売掛金",120000]],"c":[["売上",120000]],"x":"あとでもらえる売掛金（資産）が借方。売った金額は売上（収益）で貸方。"},
+{"id":"j12","g":"商品売買","lv":2,"t":"商品¥60,000を仕入れ、代金は小切手を振り出して支払った。","d":[["仕入",60000]],"c":[["当座預金",60000]],"x":"小切手を振り出すと当座預金（資産）が減る。仕入（費用）は借方。"},
+{"id":"j13","g":"商品売買","lv":1,"t":"商品¥45,000を売り渡し、代金は現金で受け取った。","d":[["現金",45000]],"c":[["売上",45000]],"x":"現金（資産）が増えて借方、売上（収益）が発生して貸方。"},
+{"id":"j14","g":"商品売買","lv":3,"t":"商品¥90,000を仕入れ、代金のうち¥30,000は現金で支払い、残額は掛けとした。","d":[["仕入",90000]],"c":[["現金",30000],["買掛金",60000]],"x":"仕入は全額で借方。払った分は現金の減少、残りの60,000は買掛金（負債）の増加で、どちらも貸方。"},
+{"id":"j15","g":"商品売買","lv":3,"t":"商品¥150,000を売り渡し、代金のうち¥50,000は相手が振り出した小切手で受け取り、残額は掛けとした。","d":[["現金",50000],["売掛金",100000]],"c":[["売上",150000]],"x":"他人が振り出した小切手は現金として扱う。残りは売掛金。売上は全額で貸方。"},
+{"id":"j16","g":"商品売買","lv":2,"t":"掛けで仕入れた商品のうち¥5,000を、品違いのため返品した。","d":[["買掛金",5000]],"c":[["仕入",5000]],"x":"返品した分だけ仕入を取り消す（貸方）。払う必要がなくなった買掛金（負債）が減って借方。"},
+{"id":"j17","g":"商品売買","lv":2,"t":"掛けで売り渡した商品のうち¥8,000が返品された。","d":[["売上",8000]],"c":[["売掛金",8000]],"x":"返品された分の売上を取り消す（借方）。もらえる予定だった売掛金（資産）が減って貸方。"},
+{"id":"j18","g":"商品売買","lv":3,"t":"商品¥70,000を掛けで仕入れ、引取運賃¥2,000は現金で支払った。","d":[["仕入",72000]],"c":[["買掛金",70000],["現金",2000]],"x":"仕入れるときの引取運賃は仕入の金額に含める。だから借方の仕入は72,000。"},
+{"id":"j19","g":"商品売買","lv":3,"t":"商品¥100,000を掛けで売り渡し、当店負担の発送運賃¥3,000を現金で支払った。","d":[["売掛金",100000],["発送費",3000]],"c":[["売上",100000],["現金",3000]],"x":"売るときに店が負担する運賃は発送費（費用）。売上と売掛金は商品代金の100,000。"},
+{"id":"j20","g":"商品売買","lv":2,"t":"商品¥40,000を売り渡し、代金は普通預金に振り込まれた。","d":[["普通預金",40000]],"c":[["売上",40000]],"x":"普通預金（資産）が増えて借方、売上（収益）は貸方。"},
+{"id":"j21","g":"商品売買","lv":2,"t":"掛けで仕入れた商品について、¥2,000の値引きを受けた。","d":[["買掛金",2000]],"c":[["仕入",2000]],"x":"値引きは返品と同じ形。仕入を減らして貸方、買掛金が減って借方。"},
+{"id":"j22","g":"商品売買","lv":1,"t":"商品¥35,000を仕入れ、代金は現金で支払った。","d":[["仕入",35000]],"c":[["現金",35000]],"x":"仕入（費用）が借方、現金（資産）の減少が貸方。"},
+{"id":"j23","g":"商品売買","lv":2,"t":"商品¥250,000を売り渡し、代金は相手が振り出した小切手で受け取り、ただちに当座預金に預け入れた。","d":[["当座預金",250000]],"c":[["売上",250000]],"x":"受け取ってすぐ預けたので、現金を通さず当座預金（資産）の増加にする。"},
+{"id":"j24","g":"商品売買","lv":2,"t":"掛けで売り渡した商品について、¥3,000の値引きをした。","d":[["売上",3000]],"c":[["売掛金",3000]],"x":"値引きした分だけ売上を減らして借方。もらえる売掛金も減るので貸方。"},
+{"id":"j25","g":"商品売買","lv":3,"t":"商品¥64,000を仕入れ、代金のうち¥24,000は小切手を振り出して支払い、残額は掛けとした。","d":[["仕入",64000]],"c":[["当座預金",24000],["買掛金",40000]],"x":"小切手の分は当座預金の減少、残りは買掛金の増加。どちらも貸方に並ぶ。"},
+
+{"id":"j30","g":"売掛金・買掛金","lv":1,"t":"南町商店から売掛金¥60,000を現金で回収した。","d":[["現金",60000]],"c":[["売掛金",60000]],"x":"現金（資産）が増え、もらえる権利の売掛金（資産）が減る。"},
+{"id":"j31","g":"売掛金・買掛金","lv":2,"t":"北町商店への買掛金¥50,000を、小切手を振り出して支払った。","d":[["買掛金",50000]],"c":[["当座預金",50000]],"x":"払う義務の買掛金（負債）が減って借方。当座預金（資産）が減って貸方。"},
+{"id":"j32","g":"売掛金・買掛金","lv":2,"t":"売掛金¥80,000が普通預金に振り込まれた。","d":[["普通預金",80000]],"c":[["売掛金",80000]],"x":"普通預金が増えて借方、売掛金が減って貸方。"},
+{"id":"j33","g":"売掛金・買掛金","lv":2,"t":"買掛金¥30,000を普通預金から振り込んで支払った。","d":[["買掛金",30000]],"c":[["普通預金",30000]],"x":"買掛金（負債）の減少は借方、普通預金（資産）の減少は貸方。"},
+{"id":"j34","g":"売掛金・買掛金","lv":2,"t":"売掛金¥40,000を、相手が振り出した小切手で受け取った。","d":[["現金",40000]],"c":[["売掛金",40000]],"x":"他人が振り出した小切手は現金。売掛金が減って貸方。"},
+{"id":"j35","g":"売掛金・買掛金","lv":2,"t":"売掛金¥45,000を相手が振り出した小切手で受け取り、ただちに当座預金に預け入れた。","d":[["当座預金",45000]],"c":[["売掛金",45000]],"x":"すぐ預け入れたので当座預金の増加。売掛金は減って貸方。"},
+{"id":"j36","g":"売掛金・買掛金","lv":3,"t":"買掛金¥70,000のうち¥20,000は現金で、残額は小切手を振り出して支払った。","d":[["買掛金",70000]],"c":[["現金",20000],["当座預金",50000]],"x":"買掛金は全額減って借方。払い方が2つあるので、貸方は現金と当座預金の2行。"},
+{"id":"j37","g":"売掛金・買掛金","lv":2,"t":"当期に掛けで売り渡した商品の売掛金¥10,000が、得意先の倒産で回収できなくなった。","d":[["貸倒損失",10000]],"c":[["売掛金",10000]],"x":"当期に発生した売掛金の貸倒れは貸倒損失（費用）。売掛金は減って貸方。"},
+{"id":"j38","g":"売掛金・買掛金","lv":3,"t":"売掛金¥90,000のうち¥30,000を現金で、残額を普通預金への振り込みで回収した。","d":[["現金",30000],["普通預金",60000]],"c":[["売掛金",90000]],"x":"受け取り方が2つなので借方が2行。売掛金は全額減って貸方。"},
+
+{"id":"j40","g":"貸付・借入","lv":1,"t":"取引先に借用証書で現金¥100,000を貸し付けた。","d":[["貸付金",100000]],"c":[["現金",100000]],"x":"貸したお金は返してもらえる権利なので貸付金（資産）。借方に置く。"},
+{"id":"j41","g":"貸付・借入","lv":3,"t":"貸付金¥100,000の返済を受け、利息¥2,000とともに現金で受け取った。","d":[["現金",102000]],"c":[["貸付金",100000],["受取利息",2000]],"x":"現金は合計で増える。貸付金が減り、利息は受取利息（収益）として貸方。"},
+{"id":"j42","g":"貸付・借入","lv":2,"t":"銀行から¥500,000を借り入れ、普通預金に入金された。","d":[["普通預金",500000]],"c":[["借入金",500000]],"x":"借りたお金は返す義務なので借入金（負債）。増えたので貸方。"},
+{"id":"j43","g":"貸付・借入","lv":3,"t":"借入金¥200,000を、利息¥4,000とともに小切手を振り出して返済した。","d":[["借入金",200000],["支払利息",4000]],"c":[["当座預金",204000]],"x":"借入金（負債）が減って借方。払った利息は支払利息（費用）で借方。"},
+{"id":"j44","g":"貸付・借入","lv":1,"t":"借入金の利息¥3,000を現金で支払った。","d":[["支払利息",3000]],"c":[["現金",3000]],"x":"借りた側が払う利息は支払利息（費用）。"},
+{"id":"j45","g":"貸付・借入","lv":1,"t":"貸付金の利息¥1,500を現金で受け取った。","d":[["現金",1500]],"c":[["受取利息",1500]],"x":"貸した側が受け取る利息は受取利息（収益）。"},
+{"id":"j46","g":"貸付・借入","lv":2,"t":"取引先に、小切手を振り出して¥300,000を貸し付けた。","d":[["貸付金",300000]],"c":[["当座預金",300000]],"x":"貸付金（資産）が増えて借方。小切手を振り出したので当座預金が減る。"},
+{"id":"j47","g":"貸付・借入","lv":3,"t":"銀行から¥300,000を借り入れ、利息¥6,000を差し引かれた手取金が当座預金に入金された。","d":[["当座預金",294000],["支払利息",6000]],"c":[["借入金",300000]],"x":"借入金は借りた全額の300,000。差し引かれた利息は支払利息、残りが当座預金に入る。"},
+{"id":"j48","g":"貸付・借入","lv":1,"t":"借入金のうち¥100,000を現金で返済した。","d":[["借入金",100000]],"c":[["現金",100000]],"x":"返す義務の借入金（負債）が減って借方、現金が減って貸方。"},
+
+{"id":"j50","g":"固定資産","lv":1,"t":"営業用の机といす¥120,000を買い入れ、代金は現金で支払った。","d":[["備品",120000]],"c":[["現金",120000]],"x":"長く使う机・いすは備品（資産）。"},
+{"id":"j51","g":"固定資産","lv":2,"t":"店舗用の建物¥3,000,000を購入し、代金は小切手を振り出して支払った。","d":[["建物",3000000]],"c":[["当座預金",3000000]],"x":"建物（資産）が増えて借方、当座預金が減って貸方。"},
+{"id":"j52","g":"固定資産","lv":2,"t":"営業用のトラック¥1,500,000を購入し、代金は月末に支払うことにした。","d":[["車両運搬具",1500000]],"c":[["未払金",1500000]],"x":"商品以外のものの後払いは、買掛金ではなく未払金（負債）。"},
+{"id":"j53","g":"固定資産","lv":2,"t":"店舗用の土地¥2,000,000を購入し、代金は登記料などの費用¥50,000とともに小切手を振り出して支払った。","d":[["土地",2050000]],"c":[["当座預金",2050000]],"x":"買うときにかかった費用は、土地の金額に含める。"},
+{"id":"j54","g":"固定資産","lv":3,"t":"事務用のパソコン¥180,000を購入し、代金のうち¥80,000は現金で支払い、残額は翌月に支払うことにした。","d":[["備品",180000]],"c":[["現金",80000],["未払金",100000]],"x":"パソコンは備品。商品ではないので、後払いの分は未払金。"},
+{"id":"j55","g":"固定資産","lv":1,"t":"先月購入した備品の未払代金¥100,000を現金で支払った。","d":[["未払金",100000]],"c":[["現金",100000]],"x":"払う義務の未払金（負債）が減って借方。"},
+{"id":"j56","g":"固定資産","lv":2,"t":"商品を運ぶための自動車¥900,000を購入し、代金は普通預金から支払った。","d":[["車両運搬具",900000]],"c":[["普通預金",900000]],"x":"営業用の自動車は車両運搬具（資産）。"},
+{"id":"j57","g":"固定資産","lv":2,"t":"商品陳列用の棚¥60,000を購入し、代金は月末に支払うことにした。","d":[["備品",60000]],"c":[["未払金",60000]],"x":"陳列棚は売る商品ではなく、長く使う備品。後払いは未払金。"},
+
+{"id":"j60","g":"経費・収益","lv":1,"t":"今月分の電気代¥12,000を現金で支払った。","d":[["水道光熱費",12000]],"c":[["現金",12000]],"x":"電気・ガス・水道の料金は水道光熱費（費用）。"},
+{"id":"j61","g":"経費・収益","lv":2,"t":"電話料金とインターネット料金¥8,000が普通預金から引き落とされた。","d":[["通信費",8000]],"c":[["普通預金",8000]],"x":"電話やインターネットの料金は通信費（費用）。"},
+{"id":"j62","g":"経費・収益","lv":1,"t":"新聞に広告を出し、広告代¥30,000を現金で支払った。","d":[["広告料",30000]],"c":[["現金",30000]],"x":"広告の代金は広告料（費用）。"},
+{"id":"j63","g":"経費・収益","lv":1,"t":"事務用の文房具¥3,500を買い入れ、代金は現金で支払った。","d":[["消耗品費",3500]],"c":[["現金",3500]],"x":"すぐ使い切る文房具は消耗品費（費用）。備品ではない。"},
+{"id":"j64","g":"経費・収益","lv":2,"t":"今月分の店舗の家賃¥80,000を、小切手を振り出して支払った。","d":[["支払家賃",80000]],"c":[["当座預金",80000]],"x":"借りている店の家賃は支払家賃（費用）。"},
+{"id":"j65","g":"経費・収益","lv":1,"t":"駐車場として借りている土地の地代¥15,000を現金で支払った。","d":[["支払地代",15000]],"c":[["現金",15000]],"x":"土地を借りて払う代金は支払地代（費用）。家賃とは分ける。"},
+{"id":"j66","g":"経費・収益","lv":1,"t":"店舗の火災保険料¥24,000を現金で支払った。","d":[["保険料",24000]],"c":[["現金",24000]],"x":"保険の代金は保険料（費用）。"},
+{"id":"j67","g":"経費・収益","lv":1,"t":"近くの取引先へ行くタクシー代¥1,800を現金で支払った。","d":[["交通費",1800]],"c":[["現金",1800]],"x":"近くへの移動は交通費。出張の費用なら旅費になる。"},
+{"id":"j68","g":"経費・収益","lv":1,"t":"出張の新幹線代と宿泊代¥28,000を現金で支払った。","d":[["旅費",28000]],"c":[["現金",28000]],"x":"出張の電車代・宿泊代は旅費（費用）。"},
+{"id":"j69","g":"経費・収益","lv":1,"t":"取引の仲介をしてもらい、手数料¥5,000を現金で支払った。","d":[["支払手数料",5000]],"c":[["現金",5000]],"x":"払った手数料は支払手数料（費用）。"},
+{"id":"j70","g":"経費・収益","lv":1,"t":"店で出すお茶菓子代¥1,200を現金で支払った。","d":[["雑費",1200]],"c":[["現金",1200]],"x":"小さな金額で、ほかの費用に当てはまらないものは雑費。"},
+{"id":"j71","g":"経費・収益","lv":1,"t":"郵便切手¥840を買い入れ、代金は現金で支払った。","d":[["通信費",840]],"c":[["現金",840]],"x":"切手は通信のためのものなので通信費。"},
+{"id":"j72","g":"経費・収益","lv":1,"t":"店舗の一部を貸していて、今月分の家賃¥40,000を現金で受け取った。","d":[["現金",40000]],"c":[["受取家賃",40000]],"x":"貸している側が受け取る家賃は受取家賃（収益）。"},
+{"id":"j73","g":"経費・収益","lv":1,"t":"商品売買の仲介をして、手数料¥8,000を現金で受け取った。","d":[["現金",8000]],"c":[["受取手数料",8000]],"x":"受け取った手数料は受取手数料（収益）。"},
+{"id":"j74","g":"経費・収益","lv":2,"t":"所有する土地の一部を貸していて、地代¥20,000が普通預金に振り込まれた。","d":[["普通預金",20000]],"c":[["受取地代",20000]],"x":"土地を貸して受け取る代金は受取地代（収益）。"},
+{"id":"j75","g":"経費・収益","lv":2,"t":"不用になった段ボールなどを¥2,000で売り、代金は月末に受け取ることにした。","d":[["未収金",2000]],"c":[["雑益",2000]],"x":"商品以外のものを売ってあとでもらう分は未収金（資産）。小さな収入は雑益。"},
+{"id":"j76","g":"経費・収益","lv":1,"t":"商品の発送運賃¥2,500（当店負担）を現金で支払った。","d":[["発送費",2500]],"c":[["現金",2500]],"x":"売った商品を送る運賃で店が負担するものは発送費（費用）。"},
+{"id":"j77","g":"経費・収益","lv":2,"t":"ガス代¥6,000が普通預金から引き落とされた。","d":[["水道光熱費",6000]],"c":[["普通預金",6000]],"x":"ガス代も水道光熱費（費用）。"},
+
+{"id":"j80","g":"給料・預り金","lv":3,"t":"従業員の給料¥200,000の支払いにあたり、所得税の源泉徴収額¥15,000を差し引き、手取額を現金で支払った。","d":[["給料",200000]],"c":[["所得税預り金",15000],["現金",185000]],"x":"給料は全額で費用。差し引いた所得税はあとで納めるので所得税預り金（負債）。"},
+{"id":"j81","g":"給料・預り金","lv":1,"t":"給料から差し引いていた所得税¥15,000を、税務署に現金で納付した。","d":[["所得税預り金",15000]],"c":[["現金",15000]],"x":"預かっていた所得税を納めたので、所得税預り金（負債）が減る。"},
+{"id":"j82","g":"給料・預り金","lv":1,"t":"従業員が個人で負担する昼食代¥2,000を、現金で立て替えた。","d":[["従業員立替金",2000]],"c":[["現金",2000]],"x":"立て替えた分はあとで返してもらえるので従業員立替金（資産）。"},
+{"id":"j83","g":"給料・預り金","lv":3,"t":"給料¥180,000の支払いにあたり、立て替えていた¥2,000と所得税の源泉徴収額¥12,000を差し引き、残額を現金で支払った。","d":[["給料",180000]],"c":[["従業員立替金",2000],["所得税預り金",12000],["現金",166000]],"x":"立替金は返してもらったので減る（貸方）。所得税は預かる（貸方）。残りが現金の支払い。"},
+{"id":"j84","g":"給料・預り金","lv":1,"t":"従業員から、積立金として¥10,000を現金で預かった。","d":[["現金",10000]],"c":[["従業員預り金",10000]],"x":"預かったお金はあとで返すので従業員預り金（負債）。"},
+{"id":"j85","g":"給料・預り金","lv":2,"t":"今月分の給料¥160,000を、普通預金から従業員の口座に振り込んだ。","d":[["給料",160000]],"c":[["普通預金",160000]],"x":"給料（費用）が借方、普通預金（資産）の減少が貸方。"},
+{"id":"j86","g":"給料・預り金","lv":1,"t":"従業員から預かっていた積立金¥10,000を、現金で返した。","d":[["従業員預り金",10000]],"c":[["現金",10000]],"x":"返したので従業員預り金（負債）が減って借方。"},
+
+{"id":"j90","g":"仮払・前払など","lv":1,"t":"従業員の出張にあたり、旅費の概算額¥30,000を現金で渡した。","d":[["仮払金",30000]],"c":[["現金",30000]],"x":"金額がまだ決まっていないので、いったん仮払金（資産）にする。"},
+{"id":"j91","g":"仮払・前払など","lv":3,"t":"出張から戻った従業員から旅費の精算を受け、概算額¥30,000のうち残金¥4,000を現金で受け取った。","d":[["旅費",26000],["現金",4000]],"c":[["仮払金",30000]],"x":"使った26,000が旅費に決まる。戻った現金と合わせて、仮払金30,000を消す。"},
+{"id":"j92","g":"仮払・前払など","lv":2,"t":"出張中の従業員から当座預金に¥50,000の振り込みがあったが、内容はまだわからない。","d":[["当座預金",50000]],"c":[["仮受金",50000]],"x":"内容がわからない入金は、とりあえず仮受金（負債）にする。"},
+{"id":"j93","g":"仮払・前払など","lv":2,"t":"内容不明で処理していた当座預金への振込額¥50,000は、得意先からの売掛金の回収だとわかった。","d":[["仮受金",50000]],"c":[["売掛金",50000]],"x":"仮受金を消して借方に。正体は売掛金の回収なので、売掛金を減らす。"},
+{"id":"j94","g":"仮払・前払など","lv":1,"t":"商品¥100,000を注文し、内金として¥20,000を現金で支払った。","d":[["前払金",20000]],"c":[["現金",20000]],"x":"商品を受け取る前に払った内金は前払金（資産）。まだ仕入ではない。"},
+{"id":"j95","g":"仮払・前払など","lv":3,"t":"注文していた商品¥100,000を受け取り、支払済みの内金¥20,000を差し引いた残額は掛けとした。","d":[["仕入",100000]],"c":[["前払金",20000],["買掛金",80000]],"x":"仕入は全額。先に払った前払金を減らし、残りが買掛金になる。"},
+{"id":"j96","g":"仮払・前払など","lv":1,"t":"得意先から商品の注文を受け、内金¥15,000を現金で受け取った。","d":[["現金",15000]],"c":[["前受金",15000]],"x":"商品を渡す前にもらった内金は前受金（負債）。まだ売上ではない。"},
+{"id":"j97","g":"仮払・前払など","lv":3,"t":"注文を受けていた商品¥60,000を引き渡し、受け取っていた内金¥15,000を差し引いた残額は掛けとした。","d":[["前受金",15000],["売掛金",45000]],"c":[["売上",60000]],"x":"売上は全額。先にもらった前受金を減らし、残りが売掛金になる。"},
+{"id":"j98","g":"仮払・前払など","lv":2,"t":"従業員の出張にあたり、旅費の概算額¥50,000を普通預金から渡した。","d":[["仮払金",50000]],"c":[["普通預金",50000]],"x":"概算額なので、いったん仮払金（資産）。"},
+{"id":"j99","g":"仮払・前払など","lv":3,"t":"出張から戻った従業員から旅費の精算を受け、概算額¥20,000では足りず、不足分¥3,000を現金で支払った。","d":[["旅費",23000]],"c":[["仮払金",20000],["現金",3000]],"x":"旅費は使った23,000。仮払金20,000を消し、足りない3,000は現金で払う。"},
+
+{"id":"j100","g":"元入れ","lv":1,"t":"現金¥1,000,000を元入れして開業した。","d":[["現金",1000000]],"c":[["資本金",1000000]],"x":"店主が出したお金は資本金（純資産）の増加で貸方。"},
+{"id":"j101","g":"元入れ","lv":3,"t":"現金¥500,000と備品¥200,000を元入れして開業した。","d":[["現金",500000],["備品",200000]],"c":[["資本金",700000]],"x":"出したものは現金と備品の2行。資本金はその合計。"},
+{"id":"j102","g":"元入れ","lv":3,"t":"普通預金¥800,000と建物¥2,000,000を元入れして開業した。","d":[["普通預金",800000],["建物",2000000]],"c":[["資本金",2800000]],"x":"元入れした資産を借方に並べ、合計が資本金（純資産）。"},
+
+{"id":"j110","g":"決算","lv":3,"t":"決算にあたり、備品の減価償却費¥30,000を計上した（直接法）。","d":[["減価償却費",30000]],"c":[["備品",30000]],"x":"減った価値は減価償却費（費用）。直接法では備品そのものを減らす。"},
+{"id":"j111","g":"決算","lv":3,"t":"決算にあたり、建物の減価償却費¥90,000を計上した（直接法）。","d":[["減価償却費",90000]],"c":[["建物",90000]],"x":"直接法なので、建物の金額を直接減らして貸方。"},
+{"id":"j112","g":"決算","lv":3,"t":"決算にあたり、売掛金の残高に対して貸倒引当金¥6,000を設定した。貸倒引当金の残高はない。","d":[["貸倒引当金繰入",6000]],"c":[["貸倒引当金",6000]],"x":"見積もった貸倒れは貸倒引当金繰入（費用）。相手は貸倒引当金。"},
+{"id":"j113","g":"決算","lv":3,"t":"決算にあたり、期首商品棚卸高¥40,000を仕入勘定に振り替えた。","d":[["仕入",40000]],"c":[["繰越商品",40000]],"x":"期首の在庫は繰越商品から仕入へ移す。繰越商品が減って貸方。"},
+{"id":"j114","g":"決算","lv":3,"t":"決算にあたり、期末商品棚卸高¥55,000を繰越商品勘定に振り替えた。","d":[["繰越商品",55000]],"c":[["仕入",55000]],"x":"売れ残った商品は資産として繰越商品へ。その分を仕入から減らす。"},
+{"id":"j115","g":"決算","lv":2,"t":"前期に売り上げた売掛金¥8,000が回収できなくなった。貸倒引当金の残高が¥10,000ある。","d":[["貸倒引当金",8000]],"c":[["売掛金",8000]],"x":"前期の売掛金で引当金があるので、貸倒引当金を取り崩す。"},
+{"id":"j116","g":"決算","lv":3,"t":"決算にあたり、車両運搬具の減価償却費¥150,000を計上した（直接法）。","d":[["減価償却費",150000]],"c":[["車両運搬具",150000]],"x":"減価償却費（費用）が借方。直接法なので車両運搬具を減らす。"}
+],
+"english":[
+{"e":"bookkeeping","j":"簿記"},
+{"e":"assets","j":"資産"},
+{"e":"liabilities","j":"負債"},
+{"e":"net assets","j":"純資産"},
+{"e":"capital","j":"資本"},
+{"e":"revenues","j":"収益"},
+{"e":"expenses","j":"費用"},
+{"e":"balance sheet","j":"貸借対照表"},
+{"e":"profit and loss statement","j":"損益計算書"},
+{"e":"debit","j":"借方"},
+{"e":"credit","j":"貸方"},
+{"e":"account","j":"勘定"},
+{"e":"transaction","j":"取引"},
+{"e":"journal","j":"仕訳帳"},
+{"e":"ledger","j":"元帳"},
+{"e":"trial balance","j":"試算表"},
+{"e":"slip","j":"伝票"},
+{"e":"work sheet","j":"精算表"},
+{"e":"closing","j":"決算"},
+{"e":"net income","j":"当期純利益"},
+{"e":"net loss","j":"当期純損失"}
+],
+"confuse":[
+["売掛金","買掛金","未収金"],["買掛金","未払金"],["前払金","前受金","仮払金"],["仮払金","仮受金"],["貸付金","借入金"],
+["受取利息","支払利息"],["未収金","未払金"],["仕入","売上"],["現金","当座預金","普通預金","定期預金","小口現金"],
+["従業員立替金","従業員預り金","所得税預り金"],["交通費","旅費"],["備品","消耗品費"],["受取家賃","支払家賃","受取地代"],
+["支払家賃","支払地代"],["受取手数料","支払手数料"],["発送費","仕入"],["貸倒損失","貸倒引当金","貸倒引当金繰入"],
+["減価償却費","備品","建物"],["繰越商品","仕入"],["資本金","借入金"],["水道光熱費","通信費"],["広告料","雑費"],
+["建物","土地"],["車両運搬具","備品"],["雑益","雑費"],["給料","所得税預り金"],["旅費","仮払金"],["前受金","売上"],["前払金","仕入"]
+]
+}
+</script>
+
+<script id="boki-logic">
+/* 画面を使わない計算だけ（_check/check.js からも呼ぶ） */
+window.BOKI_LOGIC = function(DATA){
+  "use strict";
+  var ACC = {}; DATA.accounts.forEach(function(a){ ACC[a.n] = a; });
+  var KIND = {asset:'資産', liab:'負債', equity:'純資産', rev:'収益', exp:'費用'};
+  var UP_LEFT = {asset:true, exp:true};
+  var SIDE = {d:'左（借方）', c:'右（貸方）'};
+  function yen(n){ return Number(n).toLocaleString('ja-JP'); }
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function uniq(a){ var o = []; a.forEach(function(x){ if (x != null && o.indexOf(x) < 0) o.push(x); }); return o; }
+
+  /* ヒント：科目の5分類と増減の向きまで（答えの配置は出さない） */
+  function hintLine(n){
+    var a = ACC[n]; if (!a) return '';
+    if (a.r && a.r.hint) return a.r.hint;
+    if (!KIND[a.k]) return '';
+    var up = UP_LEFT[a.k] ? 'd' : 'c', down = up === 'd' ? 'c' : 'd';
+    return n + '＝' + KIND[a.k] + '　増えたら' + SIDE[up] + '・減ったら' + SIDE[down];
+  }
+  /* 間違えたあと：その行がなぜその側か */
+  function whyLine(n, side){
+    var a = ACC[n]; if (!a) return '';
+    if (a.r && a.r[side]) return a.r[side];
+    if (!KIND[a.k]) return '';
+    var left = side === 'd';
+    var up = UP_LEFT[a.k] ? left : !left;
+    return n + '（' + KIND[a.k] + '）が' + (up ? '増えた' : '減った') + ' → ' + (left ? '左' : '右');
+  }
+
+  /* 転記：仕訳1つ → 口座ごとの記入（側・摘要・金額） */
+  function postings(q){
+    var out = [];
+    ['d','c'].forEach(function(side){
+      var other = q[side === 'd' ? 'c' : 'd'];
+      q[side].forEach(function(l){
+        out.push({n:l[0], side:side, memo: other.length > 1 ? '諸口' : other[0][0], amt:l[1], others: other.map(function(o){ return o[0]; })});
+      });
+    });
+    return out;
+  }
+  function memoOptions(q, p){
+    var must = [p.memo, p.n];
+    var extra = [];
+    if (p.memo === '諸口'){ must = must.concat(shuffle(p.others).slice(0, 1)); extra = extra.concat(p.others); }
+    else {
+      must.push('諸口');
+      extra = extra.concat(q[p.side].map(function(l){ return l[0]; }).filter(function(n){ return n !== p.n; }));
+      DATA.confuse.forEach(function(g){ if (g.indexOf(p.memo) >= 0) extra = extra.concat(shuffle(g)); });
+    }
+    extra = extra.concat(shuffle(DATA.accounts.map(function(a){ return a.n; })));
+    var opts = uniq(must);
+    uniq(extra).forEach(function(x){ if (opts.length < 4 && opts.indexOf(x) < 0) opts.push(x); });
+    return shuffle(opts);
+  }
+  function amountOptions(q, p){
+    var all = uniq(q.d.concat(q.c).map(function(l){ return l[1]; }));
+    if (all.length < 2) return [p.amt];
+    var opts = [p.amt].concat(shuffle(all.filter(function(a){ return a !== p.amt; })).slice(0, 3));
+    return opts.sort(function(a, b){ return a - b; });
+  }
+  function postReasons(p){
+    return {
+      side: '仕訳で' + p.n + 'は' + (p.side === 'd' ? '借方' : '貸方') + 'にあるので、口座でも' + SIDE[p.side] + 'に書く',
+      memo: p.memo === '諸口'
+        ? p.n + 'の相手は' + p.others.join('と') + 'の' + p.others.length + 'つなので「諸口」と書く'
+        : p.n + 'の口座には、相手の科目「' + p.memo + '」を書く（自分の名前は書かない）',
+      amt: '金額は、仕訳の' + p.n + 'の行と同じ ' + yen(p.amt)
+    };
+  }
+  return {ACC:ACC, KIND:KIND, SIDE:SIDE, hintLine:hintLine, whyLine:whyLine, postings:postings, memoOptions:memoOptions, amountOptions:amountOptions, postReasons:postReasons};
+};
+</script>
+
+<script>
+(function(){
+"use strict";
+var DATA = JSON.parse(document.getElementById('boki-data').textContent);
+var ACC = {}; DATA.accounts.forEach(function(a){ ACC[a.n] = a; });
+var KIND = {asset:'資産', liab:'負債', equity:'純資産', rev:'収益', exp:'費用'};
+var KIND_ORDER = ['asset','liab','equity','exp','rev'];
+var JMAP = {}; DATA.journal.forEach(function(q){ JMAP[q.id] = q; });
+var EMAP = {}; DATA.english.forEach(function(q){ EMAP[q.e] = q; });
+var BL = window.BOKI_LOGIC(DATA);
+var STORE_KEY = 'shiwake-renshucho.v1';
+var KA_TIME = 30000, KA_MAX = 20, J_N = 10, E_N = 10, R_N = 10, T_N = 10, T_MULTI = 3;
+var LEVELS = [
+  {lv:1, nm:'やさしい', ds:'現金の1行どうし'},
+  {lv:2, nm:'ふつう', ds:'掛け・預金・小切手など'},
+  {lv:3, nm:'むずかしい', ds:'2行以上・決算'},
+  {lv:0, nm:'ぜんぶまぜる', ds:'全部から'}
+];
+function levelName(lv){ for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].lv === lv) return LEVELS[i].nm; return ''; }
+function isMulti(q){ return q.d.length > 1 || q.c.length > 1; }
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function yen(n){ return Number(n).toLocaleString('ja-JP'); }
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+/* ---- 記録（localStorage は使えなくても動く） ---- */
+function freshStore(){ return {weak:{}, recent:[], recentT:[], best:{journal:0, kamoku:0, english:0, tenki:0}, plays:0, lv:1}; }
+var store = freshStore();
+function loadStore(){
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (raw){ var o = JSON.parse(raw); if (o && typeof o === 'object'){ store.weak = o.weak || {}; store.recent = o.recent || []; store.recentT = o.recentT || []; store.best = Object.assign(store.best, o.best || {}); store.plays = o.plays || 0; store.lv = typeof o.lv === 'number' ? o.lv : 1; } }
+  } catch(e){}
+}
+function saveStore(){ try { window.localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
+function markWeak(key, wrong){ if (wrong){ store.weak[key] = (store.weak[key] || 0) + 1; } else if (store.weak[key]){ delete store.weak[key]; } saveStore(); }
+function weakKeys(){ return Object.keys(store.weak).filter(function(k){ var p = k.split(':'); return ((p[0]==='j' || p[0]==='t') && JMAP[p[1]]) || (p[0]==='k' && ACC[p[1]] && KIND[ACC[p[1]].k]) || (p[0]==='e' && EMAP[p[1]]); }); }
+
+/* ---- 状態（ビューア更新で残す） ---- */
+var S = {view:'home', session:null};
+var timerId = null;
+
+function freshFirst(list, recent, n){
+  var fresh = shuffle(list.filter(function(q){ return recent.indexOf(q.id) < 0; }));
+  var rest = shuffle(list.filter(function(q){ return recent.indexOf(q.id) >= 0; }));
+  return fresh.concat(rest).slice(0, n).map(function(q){ return q.id; });
+}
+function pickJournal(n, lv){
+  var recent = store.recent || [];
+  var pool = lv ? DATA.journal.filter(function(q){ return q.lv === lv; }) : DATA.journal;
+  var picked = freshFirst(pool, recent, n);
+  store.recent = recent.concat(picked).slice(-40); saveStore();
+  return picked;
+}
+/* 転記：1行どうしと複数行（諸口が出る）をまぜる */
+function pickTenki(){
+  var recent = store.recentT || [];
+  var multi = freshFirst(DATA.journal.filter(isMulti), recent, T_MULTI);
+  var single = freshFirst(DATA.journal.filter(function(q){ return !isMulti(q); }), recent, T_N - multi.length);
+  var picked = shuffle(multi.concat(single));
+  store.recentT = recent.concat(picked).slice(-40); saveStore();
+  return picked;
+}
+function dateFor(q){
+  if (/^決算にあたり/.test(q.t)) return {m:12, d:31};
+  return {m: 1 + Math.floor(Math.random() * 12), d: 1 + Math.floor(Math.random() * 28)};
+}
+function chipsFor(q){
+  var ans = []; q.d.concat(q.c).forEach(function(l){ if (ans.indexOf(l[0]) < 0) ans.push(l[0]); });
+  var total = ans.length >= 3 ? 8 : 7;
+  var pool = [];
+  ans.forEach(function(a){
+    var mates = [];
+    DATA.confuse.forEach(function(g){ if (g.indexOf(a) >= 0) g.forEach(function(x){ if (ans.indexOf(x) < 0 && pool.indexOf(x) < 0 && mates.indexOf(x) < 0) mates.push(x); }); });
+    pool = pool.concat(shuffle(mates).slice(0, 2));
+  });
+  pool = shuffle(pool);
+  var others = shuffle(DATA.accounts.map(function(a){ return a.n; }).filter(function(n){ return ans.indexOf(n) < 0 && pool.indexOf(n) < 0; }));
+  var dis = pool.concat(others).slice(0, total - ans.length);
+  return shuffle(ans.concat(dis));
+}
+function makeItem(type, id){
+  if (type === 'j'){ var q = JMAP[id]; return {type:'j', id:id, chips:chipsFor(q), sel:{d:q.d.map(function(){return null;}), c:q.c.map(function(){return null;})}, active:['d',0], checked:false, ok:null}; }
+  if (type === 't'){
+    var tq = JMAP[id];
+    var blocks = BL.postings(tq).map(function(p){
+      var amts = BL.amountOptions(tq, p);
+      return {n:p.n, memoOpts:BL.memoOptions(tq, p), amtOpts:amts, side:null, memo:null, amt: amts.length === 1 ? amts[0] : null, fixedAmt: amts.length === 1};
+    });
+    return {type:'t', id:id, date:dateFor(tq), blocks:shuffle(blocks), checked:false, ok:null};
+  }
+  if (type === 'k'){ return {type:'k', id:id, picked:null, ok:null}; }
+  var e = EMAP[id];
+  var others = shuffle(DATA.english.filter(function(x){ return x.j !== e.j; })).slice(0,3).map(function(x){ return x.j; });
+  return {type:'e', id:id, choices:shuffle(others.concat([e.j])), picked:null, ok:null};
+}
+function newSession(mode, lv){
+  var items = [];
+  if (mode === 'journal'){ items = pickJournal(J_N, lv || 0).map(function(id){ return makeItem('j', id); }); }
+  else if (mode === 'tenki'){ items = pickTenki().map(function(id){ return makeItem('t', id); }); }
+  else if (mode === 'kamoku'){ items = shuffle(DATA.accounts.filter(function(a){ return KIND[a.k]; })).slice(0, KA_MAX).map(function(a){ return makeItem('k', a.n); }); }
+  else if (mode === 'english'){ items = shuffle(DATA.english).slice(0, E_N).map(function(e){ return makeItem('e', e.e); }); }
+  else { items = shuffle(weakKeys()).slice(0, R_N).map(function(k){ var p = k.split(':'); return makeItem(p[0], p.slice(1).join(':')); }); }
+  return {mode:mode, lv: mode === 'journal' ? (lv || 0) : null, items:items, i:0, score:0, combo:0, bestCombo:0, hints:0, timeLeft: mode === 'kamoku' ? KA_TIME : null, last:null, done:false};
+}
+var TITLES = {journal:'仕訳バトル', tenki:'転記チャレンジ', kamoku:'科目の仕分け', english:'英語の用語', review:'苦手だけ復習'};
+function titleOf(s){ return TITLES[s.mode] + (s.mode === 'journal' ? '（' + levelName(s.lv) + '）' : ''); }
+
+/* 早見表 */
+function ruleHtml(){
+  return '<details class="rule"><summary>左右のきまり（早見表）</summary><div class="rule-b">' +
+    '<table><thead><tr><th scope="col">科目の分類</th><th scope="col">増えたら</th><th scope="col">減ったら</th></tr></thead><tbody>' +
+    '<tr><th scope="row">資産・費用</th><td>左（借方）</td><td>右（貸方）</td></tr>' +
+    '<tr><th scope="row">負債・純資産・収益</th><td>右（貸方）</td><td>左（借方）</td></tr></tbody></table>' +
+    '<p>転記（総勘定元帳）のきまり</p><ul>' +
+    '<li>仕訳で借方の科目は、その口座でも左（借方）。貸方なら右（貸方）。</li>' +
+    '<li>口座の摘要には、相手の科目を書く。</li>' +
+    '<li>相手の科目が2つ以上なら「諸口」と書く。</li></ul></div></details>';
+}
+
+function show(view){ S.view = view; ['home','play','result'].forEach(function(v){ $('v-' + v).hidden = (v !== view); }); }
+
+/* ---- 最初の画面 ---- */
+function renderHome(){
+  show('home');
+  var n = weakKeys().length;
+  $('review-desc').textContent = n ? '間違えた問題だけ出ます。いま ' + n + ' 問。' : 'まだありません。間違えた問題がここにたまります。';
+  $('go-review').disabled = n === 0;
+  $('review-go').textContent = n ? '始める' : '';
+  var b = store.best;
+  var parts = [];
+  if (b.journal) parts.push('仕訳 最高 ' + b.journal + '/' + J_N);
+  if (b.tenki) parts.push('転記 最高 ' + b.tenki + '/' + T_N);
+  if (b.kamoku) parts.push('仕分け 最高 ' + b.kamoku + '問');
+  $('home-stats').textContent = parts.join('　');
+  $('reset-confirm').hidden = true;
+  renderLevels(false);
+}
+function renderLevels(open){
+  var box = $('levels');
+  if (open){
+    var cnt = {}; DATA.journal.forEach(function(q){ cnt[q.lv] = (cnt[q.lv] || 0) + 1; });
+    var pick = typeof store.lv === 'number' ? store.lv : 1;
+    box.innerHTML = LEVELS.map(function(L){
+      var n = L.lv ? cnt[L.lv] : DATA.journal.length;
+      return '<button type="button" class="kbtn' + (L.lv === pick ? ' on' : '') + '" id="lv-' + L.lv + '" data-lv="' + L.lv + '">' + esc(L.nm) + '<small>' + esc(L.ds) + '</small><small>' + n + '問から出題</small></button>';
+    }).join('');
+  }
+  box.hidden = !open;
+  $('go-journal').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('journal-go').textContent = open ? 'とじる' : '選ぶ';
+  if (open){ var f = $('lv-' + (typeof store.lv === 'number' ? store.lv : 1)); if (f) try { f.focus({preventScroll:true}); } catch(e){} }
+}
+
+/* ---- プレイ ---- */
+function startMode(mode, lv){
+  stopTimer();
+  if (mode === 'journal'){ store.lv = lv || 0; saveStore(); }
+  S.session = newSession(mode, lv);
+  if (!S.session.items.length){ renderHome(); return; }
+  renderPlay(true);
+  window.scrollTo(0, 0);
+}
+function cur(){ return S.session.items[S.session.i]; }
+function renderPlay(focusTop){
+  show('play');
+  var s = S.session, it = cur();
+  $('play-title').textContent = titleOf(s);
+  $('play-count').textContent = s.mode === 'kamoku' ? (s.i + 1) + '問目' : (s.i + 1) + ' / ' + s.items.length;
+  var st = $('stage');
+  if (it.type === 'j') renderJ(st, it);
+  else if (it.type === 't') renderT(st, it);
+  else if (it.type === 'k') renderK(st, it);
+  else renderE(st, it);
+  $('play-rule').hidden = !(it.type === 'j' || it.type === 't');
+  if (s.mode === 'kamoku') startTimer();
+  if (focusTop){ var f = st.querySelector('[data-autofocus]'); if (f) try { f.focus({preventScroll:true}); } catch(e){} }
+}
+function metaLine(genre){
+  var s = S.session;
+  return '<div class="q-meta"><span class="genre">' + esc(genre) + '</span><span class="combo" id="combo">' + (s.combo >= 2 ? '連続 ' + s.combo : '') + '</span></div>';
+}
+function bumpCombo(){ var c = $('combo'); if (!c) return; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+
+/* 仕訳 */
+function sideHtml(q, it, side){
+  var lines = q[side], h = '';
+  lines.forEach(function(l, k){
+    var v = it.sel[side][k];
+    var cls = 'slot';
+    if (!it.checked && it.active && it.active[0] === side && it.active[1] === k) cls += ' active';
+    if (it.checked) cls += it.marks && it.marks[side][k] ? ' ok' : ' ng';
+    h += '<button type="button" class="' + cls + '" id="slot-' + side + '-' + k + '" data-side="' + side + '" data-k="' + k + '"' + (it.checked ? ' disabled' : '') + ' aria-label="' + (side==='d'?'借方':'貸方') + ' ' + yen(l[1]) + '円 ' + (v ? v : '未選択') + '">' +
+      '<span class="a' + (v ? '' : ' empty') + '">' + (v ? esc(v) : '科目を選ぶ') + '</span><span class="m">' + yen(l[1]) + '</span></button>';
+  });
+  return h;
+}
+function ansTable(q){
+  function col(lines){ return lines.map(function(l){ return '<div class="line"><span class="a">' + esc(l[0]) + '</span><span class="m">' + yen(l[1]) + '</span></div>'; }).join(''); }
+  return '<div class="tform"><div class="side dr"><div class="side-h"><span>借方</span></div>' + col(q.d) + '</div><div class="side cr"><div class="side-h"><span>貸方</span></div>' + col(q.c) + '</div></div>';
+}
+function sum(lines){ return lines.reduce(function(a, l){ return a + l[1]; }, 0); }
+/* ヒント：答えの科目の分類と向きだけ（並びはチップの順＝左右がばれない） */
+function hintBox(q, it){
+  var names = q.d.concat(q.c).map(function(l){ return l[0]; });
+  var order = it.chips.filter(function(c){ return names.indexOf(c) >= 0; });
+  return '<div class="hintbox" id="hint" role="status"><p class="ans-cap">ヒント（この問題に出てくる科目）</p><ul class="why">' +
+    order.map(function(n){ return '<li>' + esc(BL.hintLine(n)) + '</li>'; }).join('') +
+    '</ul><p class="note">増えたか減ったかは、取引の文から考えよう。</p></div>';
+}
+function whyList(q){
+  var rows = q.d.map(function(l){ return BL.whyLine(l[0], 'd'); }).concat(q.c.map(function(l){ return BL.whyLine(l[0], 'c'); }));
+  return '<p class="ans-cap" style="margin-top:8px">なぜその側？</p><ul class="why">' + rows.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
+}
+function onHint(){
+  var it = cur(); if (it.checked || it.hint) return;
+  it.hint = true; S.session.hints = (S.session.hints || 0) + 1;
+  renderJ($('stage'), it);
+  var h = $('hint'); if (h && h.scrollIntoView) try { h.scrollIntoView({block:'nearest'}); } catch(e){}
+  var c = $('chip-0'); if (c) try { c.focus({preventScroll:true}); } catch(e){}
+}
+function renderJ(st, it){
+  var q = JMAP[it.id];
+  var filled = it.sel.d.concat(it.sel.c).every(function(v){ return v; });
+  var h = metaLine(q.g) + '<p class="q-text" id="q-text">' + esc(q.t) + '</p>' +
+    '<div class="tform"><div class="side dr"><div class="side-h"><span>借方</span><span>' + yen(sum(q.d)) + '</span></div>' + sideHtml(q, it, 'd') + '</div>' +
+    '<div class="side cr"><div class="side-h"><span>貸方</span><span>' + yen(sum(q.c)) + '</span></div>' + sideHtml(q, it, 'c') + '</div></div>';
+  if (!it.checked){
+    h += '<div class="chips" id="chips" role="group" aria-label="勘定科目">' + it.chips.map(function(c, k){ return '<button type="button" class="chip" id="chip-' + k + '" data-chip="' + esc(c) + '"' + (k===0?' data-autofocus':'') + '>' + esc(c) + '</button>'; }).join('') + '</div>' +
+      '<div class="actions"><button type="button" class="btn" id="btn-check"' + (filled ? '' : ' disabled') + '>答え合わせ</button>' +
+      (it.hint ? '' : '<button type="button" class="btn sub" id="btn-hint">ヒント</button>') + '</div>' +
+      (it.hint ? hintBox(q, it) : '');
+  } else {
+    h += '<div class="fb ' + (it.ok ? 'ok' : 'ng') + '" id="feedback" role="status">' + (it.ok ? '<span class="stamp" aria-hidden="true">検</span>' : '') +
+      '<p class="res">' + (it.ok ? (it.hint ? '正解（ヒントあり）' : '正解') : 'ここが違いました') + '</p>' +
+      (it.ok ? '' : '<p class="ans-cap">正しい仕訳</p>' + ansTable(q) + whyList(q)) +
+      '<p class="ex">' + esc(q.x) + '</p></div>' +
+      '<div class="actions"><button type="button" class="btn" id="btn-next" data-autofocus>' + (S.session.i + 1 < S.session.items.length ? '次の問題' : '結果を見る') + '</button></div>';
+  }
+  st.innerHTML = h;
+}
+function nextEmpty(it){
+  var order = [];
+  it.sel.d.forEach(function(v,k){ order.push(['d',k]); }); it.sel.c.forEach(function(v,k){ order.push(['c',k]); });
+  for (var i = 0; i < order.length; i++){ if (!it.sel[order[i][0]][order[i][1]]) return order[i]; }
+  return null;
+}
+function onChip(name){
+  var it = cur(); if (it.checked) return;
+  var a = it.active || nextEmpty(it);
+  if (!a) return;
+  it.sel[a[0]][a[1]] = name;
+  it.active = nextEmpty(it);
+  renderJ($('stage'), it);
+  var btn = $('btn-check');
+  if (!it.active && btn) btn.focus();
+}
+function onSlot(side, k){
+  var it = cur(); if (it.checked) return;
+  if (it.sel[side][k]) it.sel[side][k] = null;
+  it.active = [side, k];
+  renderJ($('stage'), it);
+  var el = $('slot-' + side + '-' + k); if (el) el.focus();
+}
+function checkJ(){
+  var it = cur(), q = JMAP[it.id];
+  var marks = {d:[], c:[]}, ok = true;
+  ['d','c'].forEach(function(side){
+    var rest = q[side].map(function(l){ return l[0] + '|' + l[1]; });
+    q[side].forEach(function(l, k){
+      var key = it.sel[side][k] + '|' + l[1];
+      var idx = rest.indexOf(key);
+      if (idx >= 0){ rest.splice(idx, 1); marks[side][k] = true; } else { marks[side][k] = false; ok = false; }
+    });
+  });
+  it.marks = marks; it.checked = true; it.ok = ok;
+  scoreIt(ok, 'j:' + it.id, it.hint);
+  renderJ($('stage'), it);
+  if (ok && !it.hint) bumpCombo();
+  var nb = $('btn-next'); if (nb) nb.focus({preventScroll:true});
+  var fb = $('feedback'); if (fb && fb.scrollIntoView) try { fb.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } catch(e){}
+}
+/* ヒントを使って正解：点は入る・連続は増えも切れもしない・苦手リストからは消さない */
+function scoreIt(ok, key, hinted){
+  var s = S.session;
+  if (ok && hinted){ s.score++; return; }
+  if (ok){ s.score++; s.combo++; if (s.combo > s.bestCombo) s.bestCombo = s.combo; }
+  else { s.combo = 0; }
+  markWeak(key, !ok);
+}
+
+/* 転記チャレンジ */
+function md(dt){ return dt.m + '/' + dt.d; }
+function tLine(dt, memo, amt, cls){
+  return '<div class="tline' + (cls ? ' ' + cls : '') + '"><span class="td">' + md(dt) + '</span><span class="tm">' + esc(memo) + '</span><span class="ta">' + esc(amt) + '</span></div>';
+}
+function postOf(it, b){ var ps = BL.postings(JMAP[it.id]); for (var i = 0; i < ps.length; i++) if (ps[i].n === b.n) return ps[i]; return null; }
+function renderT(st, it){
+  var q = JMAP[it.id], s = S.session;
+  var filled = it.blocks.every(function(b){ return b.side && b.memo && b.amt; });
+  var h = metaLine(it.date.m + '月' + it.date.d + '日　' + q.g) +
+    '<p class="q-text" id="q-text">この仕訳を、総勘定元帳の口座に転記しよう。</p>' +
+    '<p class="jform-cap">' + it.date.m + '月' + it.date.d + '日の仕訳（' + esc(q.t) + '）</p>' + ansTable(q);
+  it.blocks.forEach(function(b, bi){
+    var p = postOf(it, b), mk = it.marks ? it.marks[bi] : null;
+    var dr = '', cr = '';
+    if (it.checked){
+      var line = tLine(it.date, p.memo, yen(p.amt), mk.all ? 'ok' : '');
+      if (p.side === 'd') dr = line; else cr = line;
+    } else if (b.side){
+      var nowL = tLine(it.date, b.memo || '？', b.amt ? yen(b.amt) : '？', 'now');
+      if (b.side === 'd') dr = nowL; else cr = nowL;
+    }
+    h += '<div class="post' + (it.checked ? (mk.all ? ' ok' : ' ng') : '') + '" id="post-' + bi + '"><div class="post-no">口座 ' + (bi + 1) + ' / ' + it.blocks.length + '</div>' +
+      '<div class="tacct" aria-label="' + esc(b.n) + 'の口座"><div class="tacct-h">' + esc(b.n) + '</div>' +
+      '<div class="tacct-b"><div><span class="tacct-s">借方</span>' + dr + '</div><div><span class="tacct-s">貸方</span>' + cr + '</div></div></div>';
+    function row(label, field, opts, fmt){
+      var r = '<div class="tq"><span class="tq-l">' + label + '</span><div class="tq-o" role="group" aria-label="' + esc(b.n) + 'の' + label + '">';
+      opts.forEach(function(v, k){
+        var cls = 'chip', chosen = b[field] === v;
+        if (it.checked){ if (v === p[field]) cls += ' ok'; else if (chosen) cls += ' ng'; }
+        else if (chosen) cls += ' on';
+        r += '<button type="button" class="' + cls + '" id="t-' + bi + '-' + field + '-' + k + '" data-tb="' + bi + '" data-tf="' + field + '" data-tv="' + k + '" aria-pressed="' + (chosen ? 'true' : 'false') + '"' + (it.checked ? ' disabled' : '') + (bi === 0 && field === 'side' && k === 0 ? ' data-autofocus' : '') + '>' + esc(fmt(v)) + '</button>';
+      });
+      return r + '</div></div>';
+    }
+    h += row('書く側', 'side', ['d', 'c'], function(v){ return BL.SIDE[v]; });
+    h += row('摘要', 'memo', b.memoOpts, function(v){ return v; });
+    if (b.fixedAmt) h += '<div class="tq"><span class="tq-l">金額</span><span class="tq-fixed">' + yen(b.amt) + '（仕訳と同じ）</span></div>';
+    else h += row('金額', 'amt', b.amtOpts, function(v){ return yen(v); });
+    if (it.checked && !mk.all){
+      var R = BL.postReasons(p);
+      h += '<ul class="why"><li>正しい記入：' + esc(BL.SIDE[p.side]) + 'に「' + md(it.date) + '　' + esc(p.memo) + '　' + yen(p.amt) + '」</li>' +
+        (mk.side ? '' : '<li>' + esc(R.side) + '</li>') + (mk.memo ? '' : '<li>' + esc(R.memo) + '</li>') + (mk.amt ? '' : '<li>' + esc(R.amt) + '</li>') + '</ul>';
+    }
+    h += '</div>';
+  });
+  if (!it.checked){
+    h += '<div class="actions"><button type="button" class="btn" id="btn-tcheck"' + (filled ? '' : ' disabled') + '>答え合わせ</button></div>';
+  } else {
+    h += '<div class="fb ' + (it.ok ? 'ok' : 'ng') + '" id="feedback" role="status">' + (it.ok ? '<span class="stamp" aria-hidden="true">検</span>' : '') +
+      '<p class="res">' + (it.ok ? '正解。全部の口座が合っています' : 'ここが違いました（赤い口座を見直そう）') + '</p>' +
+      '<p class="ex">' + esc(q.x) + '</p></div>' +
+      '<div class="actions"><button type="button" class="btn" id="btn-next" data-autofocus>' + (s.i + 1 < s.items.length ? '次の問題' : '結果を見る') + '</button></div>';
+  }
+  st.innerHTML = h;
+}
+function onTenki(bi, field, k){
+  var it = cur(); if (it.checked) return;
+  var b = it.blocks[bi]; if (!b) return;
+  var opts = field === 'side' ? ['d', 'c'] : field === 'memo' ? b.memoOpts : b.amtOpts;
+  b[field] = opts[k];
+  renderT($('stage'), it);
+  var el = $('t-' + bi + '-' + field + '-' + k); if (el) try { el.focus({preventScroll:true}); } catch(e){}
+}
+function checkT(){
+  var it = cur(); if (it.checked) return;
+  var ok = true;
+  it.marks = it.blocks.map(function(b){
+    var p = postOf(it, b);
+    var m = {side: b.side === p.side, memo: b.memo === p.memo, amt: b.amt === p.amt};
+    m.all = m.side && m.memo && m.amt; if (!m.all) ok = false;
+    return m;
+  });
+  it.checked = true; it.ok = ok;
+  scoreIt(ok, 't:' + it.id);
+  renderT($('stage'), it);
+  if (ok) bumpCombo();
+  var target = ok ? $('feedback') : document.querySelector('.post.ng');
+  var nb = $('btn-next'); if (nb) try { nb.focus({preventScroll:true}); } catch(e){}
+  if (target && target.scrollIntoView) try { target.scrollIntoView({block: ok ? 'nearest' : 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } catch(e){}
+}
+
+/* 科目の仕分け */
+function hintFor(n){ var a = ACC[n]; return a.h ? a.h : ''; }
+function renderK(st, it){
+  var s = S.session, timed = s.mode === 'kamoku';
+  function kb(k, tall){
+    var cls = 'kbtn' + (tall ? ' tall' : '');
+    if (!timed && it.picked){ if (k === ACC[it.id].k) cls += ' ok'; else if (k === it.picked) cls += ' ng'; }
+    return '<button type="button" class="' + cls + '" id="k-' + k + '" data-kind="' + k + '"' + (!timed && it.picked ? ' disabled' : '') + (k==='asset'?' data-autofocus':'') + '>' + KIND[k] + '</button>';
+  }
+  var h = '';
+  if (timed) h += '<div class="timer" aria-hidden="true"><i id="timer-bar" style="transform:scaleX(' + (s.timeLeft / KA_TIME) + ')"></i></div>';
+  h += metaLine(timed ? '残り ' + Math.ceil(s.timeLeft/1000) + '秒' : '科目の仕分け');
+  h += '<p class="k-name" id="k-name">' + esc(it.id) + '</p>' +
+    '<div class="stmt"><div class="stmt-h">貸借対照表</div><div class="stmt-b"><div>' + kb('asset', true) + '</div><div>' + kb('liab') + kb('equity') + '</div></div></div>' +
+    '<div class="stmt"><div class="stmt-h">損益計算書</div><div class="stmt-b"><div>' + kb('exp') + '</div><div>' + kb('rev') + '</div></div></div>';
+  if (timed){
+    var L = s.last;
+    h += '<p class="k-last" id="k-last" aria-live="polite">' + (L ? (L.ok ? '前の問題 ○　<b>' + esc(L.n) + '</b> は ' + KIND[ACC[L.n].k] + '。' : '前の問題 ×　<b>' + esc(L.n) + '</b> は ' + KIND[ACC[L.n].k] + '。' + esc(hintFor(L.n))) : '左が借方側、右が貸方側の並びです。') + '</p>';
+  } else if (it.picked){
+    h += '<div class="fb ' + (it.ok ? 'ok' : 'ng') + '" role="status">' + (it.ok ? '<span class="stamp" aria-hidden="true">検</span>' : '') + '<p class="res">' + (it.ok ? '正解' : esc(it.id) + ' は ' + KIND[ACC[it.id].k]) + '</p><p class="ex">' + esc(hintFor(it.id) || (it.id + ' は' + KIND[ACC[it.id].k] + 'の科目。')) + '</p></div>' +
+      '<div class="actions"><button type="button" class="btn" id="btn-next">' + (s.i + 1 < s.items.length ? '次の問題' : '結果を見る') + '</button></div>';
+  }
+  st.innerHTML = h;
+}
+function onKind(k){
+  var s = S.session, it = cur();
+  if (it.picked) return;
+  var ok = ACC[it.id].k === k;
+  it.picked = k; it.ok = ok;
+  scoreIt(ok, 'k:' + it.id);
+  if (s.mode === 'kamoku'){
+    s.last = {n: it.id, ok: ok};
+    if (s.i + 1 >= s.items.length){ finish(); return; }
+    s.i++;
+    renderPlay(false);
+    var nm = $('k-name'); if (nm){ nm.classList.add(ok ? 'flash-ok' : 'flash-ng'); }
+    var b = $('k-' + k); if (b) b.focus({preventScroll:true});
+    if (ok) bumpCombo();
+  } else {
+    renderK($('stage'), it);
+    if (ok) bumpCombo();
+    var nb = $('btn-next'); if (nb) nb.focus({preventScroll:true});
+  }
+}
+function startTimer(){
+  if (timerId) return;
+  var lastT = Date.now();
+  timerId = setInterval(function(){
+    var s = S.session;
+    if (!s || s.mode !== 'kamoku' || S.view !== 'play'){ stopTimer(); return; }
+    var now = Date.now(); s.timeLeft = Math.max(0, s.timeLeft - (now - lastT)); lastT = now;
+    var bar = $('timer-bar'); if (bar) bar.style.transform = 'scaleX(' + (s.timeLeft / KA_TIME) + ')';
+    var g = document.querySelector('.q-meta .genre'); if (g) g.textContent = '残り ' + Math.ceil(s.timeLeft/1000) + '秒';
+    if (s.timeLeft <= 0) finish();
+  }, 100);
+}
+function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+
+/* 英語 */
+function renderE(st, it){
+  var e = EMAP[it.id];
+  var h = metaLine('英語の用語') + '<p class="k-name" id="e-word" lang="en">' + esc(e.e) + '</p><div class="choices" role="group" aria-label="日本語の意味">';
+  it.choices.forEach(function(c, k){
+    var cls = 'kbtn';
+    if (it.picked){ if (c === e.j) cls += ' ok'; else if (c === it.picked) cls += ' ng'; }
+    h += '<button type="button" class="' + cls + '" id="e-' + k + '" data-choice="' + esc(c) + '"' + (it.picked ? ' disabled' : '') + (k===0?' data-autofocus':'') + '>' + esc(c) + '</button>';
+  });
+  h += '</div>';
+  if (it.picked){
+    h += '<div class="fb ' + (it.ok ? 'ok' : 'ng') + '" role="status">' + (it.ok ? '<span class="stamp" aria-hidden="true">検</span>' : '') + '<p class="res">' + (it.ok ? '正解' : '答えは「' + esc(e.j) + '」') + '</p><p class="ex" lang="en">' + esc(e.e) + ' ＝ ' + esc(e.j) + '</p></div>' +
+      '<div class="actions"><button type="button" class="btn" id="btn-next">' + (S.session.i + 1 < S.session.items.length ? '次の問題' : '結果を見る') + '</button></div>';
+  }
+  st.innerHTML = h;
+}
+function onChoice(c){
+  var it = cur(); if (it.picked) return;
+  var ok = c === EMAP[it.id].j;
+  it.picked = c; it.ok = ok;
+  scoreIt(ok, 'e:' + it.id);
+  renderE($('stage'), it);
+  if (ok) bumpCombo();
+  var nb = $('btn-next'); if (nb) nb.focus({preventScroll:true});
+}
+
+function next(){
+  var s = S.session;
+  if (s.i + 1 >= s.items.length){ finish(); return; }
+  s.i++;
+  renderPlay(true);
+  window.scrollTo(0, 0);
+}
+
+/* ---- 結果 ---- */
+function finish(){
+  stopTimer();
+  var s = S.session; s.done = true;
+  if (s.mode === 'journal' && s.score > (store.best.journal||0)) store.best.journal = s.score;
+  if (s.mode === 'kamoku' && s.score > (store.best.kamoku||0)) store.best.kamoku = s.score;
+  if (s.mode === 'english' && s.score > (store.best.english||0)) store.best.english = s.score;
+  if (s.mode === 'tenki' && s.score > (store.best.tenki||0)) store.best.tenki = s.score;
+  store.plays = (store.plays || 0) + 1; saveStore();
+  renderResult();
+}
+function renderResult(){
+  show('result');
+  var s = S.session;
+  var answered = s.items.filter(function(it){ return (it.type === 'j' || it.type === 't') ? it.checked : it.picked; });
+  $('res-title').textContent = titleOf(s) + '　結果';
+  $('res-sub').textContent = s.mode === 'kamoku' ? '30秒' : '';
+  $('res-score').textContent = s.score;
+  $('res-of').textContent = s.mode === 'kamoku' ? '問 正解（' + answered.length + '問中）' : '/ ' + s.items.length + ' 問';
+  var st = '連続正解 最高 ' + s.bestCombo;
+  var wn = weakKeys().length;
+  st += wn ? '　苦手リスト ' + wn + '問' : '　苦手リストは空です';
+  if (s.hints) st += '　ヒントを使った問題 ' + s.hints + '問';
+  $('res-stats').textContent = st;
+  var miss = answered.filter(function(it){ return !it.ok; });
+  $('res-miss-wrap').hidden = miss.length === 0;
+  $('res-miss').innerHTML = miss.map(function(it){
+    if (it.type === 'j'){ var q = JMAP[it.id];
+      return '<li>' + esc(q.t) + '<span class="ma">借方 ' + esc(q.d.map(function(l){return l[0];}).join('・')) + '　貸方 ' + esc(q.c.map(function(l){return l[0];}).join('・')) + '</span></li>'; }
+    if (it.type === 't'){ var tq = JMAP[it.id];
+      return '<li>' + esc(tq.t) + '<span class="ma">' + BL.postings(tq).map(function(p){ return esc(p.n) + '→' + (p.side === 'd' ? '左' : '右') + '「' + esc(p.memo) + '」' + yen(p.amt); }).join('　') + '</span></li>'; }
+    if (it.type === 'k') return '<li>' + esc(it.id) + '<span class="ma">' + KIND[ACC[it.id].k] + (ACC[it.id].h ? '　' + esc(ACC[it.id].h) : '') + '</span></li>';
+    var e = EMAP[it.id]; return '<li lang="en">' + esc(e.e) + '<span class="ma" lang="ja">' + esc(e.j) + '</span></li>';
+  }).join('');
+  $('btn-again').disabled = s.mode === 'review' && weakKeys().length === 0;
+  try { $('btn-again').focus({preventScroll:true}); } catch(e){}
+  window.scrollTo(0, 0);
+}
+
+/* ---- イベント ---- */
+function bind(){
+  $('go-journal').addEventListener('click', function(){ renderLevels($('levels').hidden); });
+  $('levels').addEventListener('click', function(ev){ var t = ev.target.closest('button'); if (t && t.dataset.lv != null) startMode('journal', Number(t.dataset.lv)); });
+  $('go-tenki').addEventListener('click', function(){ startMode('tenki'); });
+  $('go-kamoku').addEventListener('click', function(){ startMode('kamoku'); });
+  $('go-english').addEventListener('click', function(){ startMode('english'); });
+  $('go-review').addEventListener('click', function(){ startMode('review'); });
+  $('btn-quit').addEventListener('click', function(){ stopTimer(); S.session = null; renderHome(); });
+  $('btn-again').addEventListener('click', function(){ if (S.session) startMode(S.session.mode, S.session.lv); else renderHome(); });
+  $('btn-home').addEventListener('click', function(){ S.session = null; renderHome(); });
+  $('btn-reset').addEventListener('click', function(){ $('reset-confirm').hidden = false; $('btn-reset-no').focus(); });
+  $('btn-reset-no').addEventListener('click', function(){ $('reset-confirm').hidden = true; });
+  $('btn-reset-yes').addEventListener('click', function(){ store = freshStore(); saveStore(); renderHome(); });
+  $('stage').addEventListener('click', function(ev){
+    var t = ev.target.closest('button'); if (!t || t.disabled) return;
+    if (t.dataset.chip) onChip(t.dataset.chip);
+    else if (t.dataset.side) onSlot(t.dataset.side, Number(t.dataset.k));
+    else if (t.dataset.tf) onTenki(Number(t.dataset.tb), t.dataset.tf, Number(t.dataset.tv));
+    else if (t.id === 'btn-check') checkJ();
+    else if (t.id === 'btn-tcheck') checkT();
+    else if (t.id === 'btn-hint') onHint();
+    else if (t.id === 'btn-next') next();
+    else if (t.dataset.kind) onKind(t.dataset.kind);
+    else if (t.dataset.choice) onChoice(t.dataset.choice);
+  });
+}
+
+function start(data){
+  loadStore();
+  $('home-rule').innerHTML = ruleHtml();
+  $('play-rule').innerHTML = ruleHtml();
+  bind();
+  if (data && data.view === 'play' && data.session && data.session.items && data.session.items.length && !data.session.done){ S = data; renderPlay(false); }
+  else if (data && data.view === 'result' && data.session){ S = data; renderResult(); }
+  else renderHome();
+}
+
+window.claude?.hot?.snapshot(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+</html>
