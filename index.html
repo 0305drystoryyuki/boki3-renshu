@@ -1,7 +1,4 @@
-<!doctype html>
-<html lang="ja">
-<meta charset="utf-8">
-<title>仕訳の練習帳</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>仕訳の練習帳</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -262,6 +259,7 @@ button{font:inherit;color:inherit}
       <li><button id="go-english" type="button"><span class="no">四</span><span><span class="nm">英語の用語</span><span class="ds">assets や balance sheet を日本語に。10問。</span></span><span class="go">始める</span></button></li>
       <li><button id="go-review" type="button"><span class="no">五</span><span><span class="nm">苦手だけ復習</span><span class="ds" id="review-desc">間違えた問題だけ出ます。</span></span><span class="go" id="review-go">始める</span></button></li>
     </ul>
+    <p class="note" style="margin:0 0 16px;font-size:.95rem"><a href="yontaku/" style="color:inherit;font-weight:700">→ 2級・1級の四択へ</a></p>
     <div class="rule-slot" id="home-rule"></div>
     <div class="sample" aria-label="例題">
       <p class="cap">たとえば、こんな問題</p>
@@ -1120,5 +1118,4 @@ window.claude?.hot?.snapshot(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
-
 </html>
